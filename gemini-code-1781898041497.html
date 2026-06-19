@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifa Beneficente da Tia Ana</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fcf4f4;
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #d65a62; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .num {
+            padding: 10px 0;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            user-select: none;
+        }
+        .num.selected { background: #d65a62; color: white; border-color: #b53f47; }
+        .num.taken { background: #bbb; color: #666; cursor: not-allowed; text-decoration: line-through; }
+        .form-group { margin: 15px 0; text-align: left; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn:hover { background: #1ebd57; }
+        .pix-box { background: #f9f9f9; padding: 15px; border-left: 5px solid #d65a62; margin: 15px 0; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎟️ Rifa Beneficente da Tia Ana</h1>
+    <p>Escolha seus números e ajude a nossa querida Tia Ana! Cada número custa <strong>R$ 10,00</strong>.</p>
+    
+    <div class="pix-box">
+        <strong>🔑 Chave Pix (Celular):</strong> 21985213390<br>
+        <strong>👤 Nome:</strong> Ana Cristina Cordeiro de Souza
+    </div>
+
+    <h3>Selecione os números desejados abaixo:</h3>
+    <div class="grid" id="rifaGrid"></div>
+
+    <div class="form-group">
+        <label for="nome">Seu Nome Completo:</label>
+        <input type="text" id="nome" placeholder="Digite seu nome aqui...">
+    </div>
+
+    <button class="btn" onclick="enviarWhatsApp()">🔗 Reservar e Enviar Comprovante</button>
+</div>
+
+<script>
+    const totalNumeros = 300;
+    const grid = document.getElementById('rifaGrid');
+    const selecionados = new Set();
+
+    // 🛑 IMPORTANTE: Coloque aqui dentro os números que já foram vendidos para que fiquem bloqueados.
+    // Exemplo: const numerosVendidos = [5, 12, 45, 150];
+    const numerosVendidos = []; 
+
+    // Gerar os 300 números na tela
+    for (let i = 1; i <= totalNumeros; i++) {
+        const numDiv = document.createElement('div');
+        const numFormatado = String(i).padStart(3, '0');
+        numDiv.innerText = numFormatado;
+        numDiv.classList.add('num');
+
+        if (numerosVendidos.includes(i)) {
+            numDiv.classList.add('taken');
+        } else {
+            numDiv.onclick = () => verificarSelecao(i, numDiv);
+        }
+
+        grid.appendChild(numDiv);
+    }
+
+    function verificarSelecao(numero, elemento) {
+        if (selecionados.has(numero)) {
+            selecionados.delete(numero);
+            elemento.classList.remove('selected');
+        } else {
+            selecionados.add(numero);
+            elemento.classList.add('selected');
+        }
+    }
+
+    function enviarWhatsApp() {
+        const nome = document.getElementById('nome').value.trim();
+        const telefoneDestino = "5521985213390"; // Seu WhatsApp que vai receber os dados
+
+        if (!nome) {
+            alert("Por favor, digite o seu nome.");
+            return;
+        }
+        if (selecionados.size === 0) {
+            alert("Por favor, selecione pelo menos um número.");
+            return;
+        }
+
+        const arrayNumeros = Array.from(selecionados).map(n => String(n).padStart(3, '0')).sort();
+        const valorTotal = selecionados.size * 10;
+        
+        // Monta o texto que vai chegar no seu WhatsApp
+        const texto = `Olá! Quero participar da Rifa da Tia Ana.\n\n` +
+                      `👤 *Nome:* ${nome}\n` +
+                      `🎟️ *Números escolhidos:* ${arrayNumeros.join(', ')}\n` +
+                      `💰 *Valor total:* R$ ${valorTotal},00\n\n` +
+                      `Estou fazendo o Pix e já envio o comprovante em anexo!`;
+
+        const url = `https://api.whatsapp.com/send?phone=${telefoneDestino}&text=${encodeURIComponent(texto)}`;
+        window.open(url, '_blank');
+    }
+</script>
+
+</body>
+</html>
